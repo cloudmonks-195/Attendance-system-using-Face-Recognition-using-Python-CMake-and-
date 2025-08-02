@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Face Attendance System</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+      color: white;
+      text-align: center;
+      padding: 50px;
+    }
+
+    h2 {
+      font-size: 2.5rem;
+      margin-bottom: 30px;
+    }
+
+    input, button {
+      padding: 12px;
+      margin: 10px;
+      font-size: 1rem;
+      border-radius: 10px;
+      border: none;
+      width: 250px;
+    }
+
+    input {
+      background-color: #ffffff;
+      color: #333;
+    }
+
+    button {
+      background-color: #4CAF50;
+      color: white;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    #loading {
+      font-size: 1.2rem;
+      color: #ffeb3b;
+      font-weight: bold;
+    }
+
+    #message {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #00e676;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 768px) {
+      input, button {
+        width: 80%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h2>Real-Time Face Attendance</h2>
+
+  <h3>Enroll Face</h3>
+  <input type="text" id="name" placeholder="Enter your name">
+  <input type="text" id="contact" placeholder="Enter your contact">
+  <input type="text" id="branch" placeholder="Enter your branch">
+  <input type="text" id="year" placeholder="Enter your year">
+  <input type="email" id="email" placeholder="Enter your email">
+  <button onclick="captureFace()">Capture Face</button>
+
+  <h3>Recognize Face</h3>
+  <button onclick="recognizeFace()">Recognize Face</button>
+
+  <div id="loading" style="display:none;">Processing...</div>
+  <h4 id="message"></h4>
+
+  <br>
+  <a href="/logout" style="color: #fff; text-decoration: underline;">Logout</a>
+
+  <script>
+    function captureFace() {
+      let name = document.getElementById("name").value;
+      let contact = document.getElementById("contact").value;
+      let branch = document.getElementById("branch").value;
+      let year = document.getElementById("year").value;
+      let email = document.getElementById("email").value;
+
+      if (!name || !contact || !branch || !year || !email) {
+        alert("Please fill in all fields!");
+        return;
+      }
+
+      document.getElementById("loading").style.display = "block";
+
+      let params = new URLSearchParams({ name, contact, branch, year, email });
+
+      fetch("/capture", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: params.toString()
+      })
+      .then(response => response.json())
+      .then(data => {
+        document.getElementById("message").innerText = data.message;
+        document.getElementById("loading").style.display = "none";
+      });
+    }
+
+    function recognizeFace() {
+      document.getElementById("loading").style.display = "block";
+
+      fetch("/recognize", { method: "POST" })
+        .then(response => response.json())
+        .then(data => {
+          document.getElementById("message").innerText = data.message;
+          document.getElementById("loading").style.display = "none";
+        });
+    }
+  </script>
+</body>
+</html>
